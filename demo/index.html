@@ -18,42 +18,30 @@
     }
     canvas#gl:active { cursor: grabbing; }
 
-    .blessing {
-      position: fixed; z-index: 10; top: 3vh; left: 50%; transform: translateX(-50%);
-      text-align: center; pointer-events: none; transition: opacity .35s ease;
+    .header {
+      position: fixed; z-index: 10; top: 3.2vh; left: 50%; transform: translateX(-50%);
+      text-align: center; pointer-events: none;
     }
-    .blessing .title {
+    .header .title {
       font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
-      font-size: clamp(24px, 3.4vw, 42px); font-weight: 500;
+      font-size: clamp(24px, 3.2vw, 40px); font-weight: 500;
       letter-spacing: .2em; text-indent: .2em; color: #fff9fc;
       text-shadow: 0 2px 6px rgba(0,0,0,.85), 0 0 20px var(--glow, rgba(255,130,195,.48));
       white-space: nowrap;
     }
-    .blessing .subtitle {
-      margin-top: 6px; font-size: clamp(12px, 1.2vw, 15px);
-      letter-spacing: .28em; text-indent: .28em;
-      color: rgba(255,244,250,.86); text-shadow: 0 1px 6px rgba(0,0,0,.9);
-      white-space: nowrap;
-    }
-    .blessing .divider {
-      width: 44px; height: 1px; margin: 9px auto 0;
-      background: linear-gradient(90deg, transparent, var(--line, rgba(255,175,215,.85)), transparent);
-    }
 
     .dock {
-      position: fixed; z-index: 20; bottom: max(20px, env(safe-area-inset-bottom, 20px));
+      position: fixed; z-index: 20; bottom: max(22px, env(safe-area-inset-bottom, 22px));
       left: 50%; transform: translateX(-50%);
-      display: flex; align-items: center; gap: 9px; padding: 8px 14px;
+      display: flex; align-items: center; gap: 12px; padding: 9px 16px;
       border-radius: 999px; background: rgba(10,13,24,.68);
       border: 1px solid rgba(255,255,255,.15);
       backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
       box-shadow: 0 8px 30px rgba(0,0,0,.45);
-      transition: opacity .3s ease, transform .3s ease;
     }
-    .dock.hidden { opacity: 0; pointer-events: none; transform: translate(-50%, 16px); }
     .swatches {
-      display: flex; align-items: center; gap: 7px;
-      padding-right: 7px; border-right: 1px solid rgba(255,255,255,.14);
+      display: flex; align-items: center; gap: 8px;
+      padding-right: 10px; border-right: 1px solid rgba(255,255,255,.14);
     }
     .swatch {
       width: 20px; height: 20px; border-radius: 50%; padding: 0; cursor: pointer;
@@ -66,85 +54,33 @@
     .swatch[data-theme="gold"]    { background: linear-gradient(135deg, #fff0b8, #d99b26); }
     .swatch[data-theme="ice"]     { background: linear-gradient(135deg, #b8ecff, #3888e8); }
 
-    .btn {
-      appearance: none; border: 1px solid rgba(255,255,255,.14);
-      background: rgba(255,255,255,.07); color: rgba(248,250,255,.92);
-      font-size: 12px; line-height: 1; padding: 7px 12px; border-radius: 999px;
-      cursor: pointer; white-space: nowrap; font-family: inherit;
-      transition: background .18s, border-color .18s, transform .12s;
+    .size-ctrl {
+      display: flex; align-items: center; gap: 8px;
+      color: rgba(245,248,255,.82); font-size: 12px; white-space: nowrap;
     }
-    .btn:hover { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.32); }
-    .btn:active { transform: scale(.96); }
-    .btn.active { background: rgba(255,255,255,.22); border-color: rgba(255,255,255,.55); color: #fff; }
-
-    .restore-ui {
-      position: fixed; z-index: 25; right: 16px; bottom: 16px;
-      opacity: 0; pointer-events: none; transition: opacity .3s ease;
+    .size-ctrl input[type="range"] {
+      width: 88px; accent-color: #ffffff; cursor: pointer;
     }
-    .restore-ui.show { opacity: .45; pointer-events: auto; }
-    .restore-ui.show:hover { opacity: .95; }
-
-    .modal-backdrop {
-      position: fixed; inset: 0; z-index: 50; display: none;
-      align-items: center; justify-content: center; padding: 20px;
-      background: rgba(3,5,12,.68); backdrop-filter: blur(8px);
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      width: 100%; max-width: 350px; padding: 22px; border-radius: 16px;
-      background: rgba(14,18,32,.95); border: 1px solid rgba(255,255,255,.16);
-      color: #f3f6ff; box-shadow: 0 20px 60px rgba(0,0,0,.6);
-    }
-    .modal h3 { font-size: 16px; font-weight: 500; margin-bottom: 16px; letter-spacing: .08em; }
-    .field { margin-bottom: 14px; }
-    .field label { display: block; font-size: 12px; color: rgba(220,228,245,.75); margin-bottom: 6px; }
-    .field input {
-      width: 100%; padding: 10px 12px; border-radius: 8px; font-size: 14px;
-      border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.06);
-      color: #fff; outline: none; font-family: inherit;
-    }
-    .field input:focus { border-color: rgba(255,180,220,.8); }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
   </style>
 </head>
 <body>
   <canvas id="gl"></canvas>
 
-  <div class="blessing" id="blessing">
-    <div class="title" id="blessTitle">Merry Christmas</div>
-    <div class="subtitle" id="blessSub">愿这个冬天 爱与星光同在</div>
-    <div class="divider"></div>
+  <div class="header">
+    <div class="title">Merry Christmas</div>
   </div>
 
-  <div class="dock" id="dock">
+  <div class="dock">
     <div class="swatches" title="切换配色">
       <button class="swatch active" data-theme="pink" aria-label="粉紫"></button>
       <button class="swatch" data-theme="emerald" aria-label="翡翠"></button>
       <button class="swatch" data-theme="gold" aria-label="暖金"></button>
       <button class="swatch" data-theme="ice" aria-label="冰蓝"></button>
     </div>
-    <button class="btn active" id="btnSpin">↻ 自动旋转</button>
-    <button class="btn" id="btnEdit">✎ 祝福语</button>
-    <button class="btn" id="btnHide">纯净</button>
-  </div>
-  <button class="btn restore-ui" id="btnRestore">显示控制栏</button>
-
-  <div class="modal-backdrop" id="modalBackdrop">
-    <div class="modal">
-      <h3>自定义祝福语</h3>
-      <div class="field">
-        <label for="inputTitle">主标题</label>
-        <input id="inputTitle" type="text" maxlength="24" value="Merry Christmas" />
-      </div>
-      <div class="field">
-        <label for="inputSub">副标题</label>
-        <input id="inputSub" type="text" maxlength="36" value="愿这个冬天 爱与星光同在" />
-      </div>
-      <div class="modal-actions">
-        <button class="btn" id="btnCancel">取消</button>
-        <button class="btn active" id="btnSave">确定</button>
-      </div>
-    </div>
+    <label class="size-ctrl">
+      大小
+      <input id="sizeSlider" type="range" min="0.7" max="1.45" step="0.02" value="1.0" />
+    </label>
   </div>
 
   <script>
@@ -154,28 +90,28 @@
     const THEMES = {
       pink: {
         bg: "radial-gradient(ellipse at 50% 42%, #180b26 0%, #090514 55%, #03030a 100%)",
-        glow: "rgba(255,118,190,.48)", line: "rgba(255,165,215,.88)",
+        glow: "rgba(255,118,190,.48)",
         tree: [[1.0,.34,.64],[1.0,.56,.78],[.92,.18,.48],[.78,.44,1.0],[1.0,.86,.94]],
         ornament: [[1.0,.92,.72],[1.0,.42,.72],[.80,.90,1.0],[1.0,.98,1.0]],
         ribbon: [1.0,.92,.96], topper: [1.0,.88,.95], ground: [.96,.45,.76]
       },
       emerald: {
         bg: "radial-gradient(ellipse at 50% 42%, #081c1a 0%, #040d14 55%, #02050a 100%)",
-        glow: "rgba(120,235,175,.42)", line: "rgba(255,224,155,.85)",
+        glow: "rgba(120,235,175,.42)",
         tree: [[.10,.56,.34],[.18,.78,.48],[.42,.92,.64],[.74,.98,.84],[1.0,.88,.58]],
         ornament: [[1.0,.82,.34],[1.0,.26,.30],[1.0,.96,.84],[.62,.92,1.0]],
         ribbon: [1.0,.90,.64], topper: [1.0,.90,.58], ground: [.36,.86,.62]
       },
       gold: {
         bg: "radial-gradient(ellipse at 50% 42%, #1e1408 0%, #0c0805 55%, #040305 100%)",
-        glow: "rgba(255,204,110,.46)", line: "rgba(255,226,160,.88)",
+        glow: "rgba(255,204,110,.46)",
         tree: [[1.0,.78,.32],[.96,.62,.20],[1.0,.90,.58],[1.0,.96,.82],[.86,.48,.16]],
         ornament: [[1.0,.98,.90],[1.0,.70,.24],[1.0,.44,.28],[.96,.92,.74]],
         ribbon: [1.0,.96,.84], topper: [1.0,.94,.70], ground: [.98,.74,.32]
       },
       ice: {
         bg: "radial-gradient(ellipse at 50% 42%, #091a2e 0%, #040b18 55%, #02040a 100%)",
-        glow: "rgba(110,205,255,.46)", line: "rgba(170,228,255,.88)",
+        glow: "rgba(110,205,255,.46)",
         tree: [[.24,.68,1.0],[.46,.84,1.0],[.18,.48,.96],[.76,.94,1.0],[.94,.98,1.0]],
         ornament: [[1.0,.98,1.0],[.68,.92,1.0],[.86,.78,1.0],[1.0,.92,.72]],
         ribbon: [.86,.96,1.0], topper: [.92,.98,1.0], ground: [.42,.80,1.0]
@@ -191,11 +127,12 @@
       attribute vec3 aColor;
       attribute float aSize;
       attribute float aPhase;
-      attribute float aKind; // 0:tree/ornament/topper 1:snow 2:bg-star
+      attribute float aKind;
       uniform mat4 uProj;
       uniform float uTime;
       uniform float uRotY;
       uniform float uRotX;
+      uniform float uScale;
       uniform float uZoom;
       uniform float uDpr;
       varying vec3 vColor;
@@ -204,16 +141,16 @@
 
       void main() {
         vec3 p = aPos;
-        if (aKind > 0.5 && aKind < 1.5) {
-          float fall = mod(p.y - uTime * (0.28 + fract(aPhase) * 0.22) + 3.2, 6.4) - 3.2;
-          p.y = fall;
+        if (aKind < 0.5) {
+          p *= uScale;
+        } else if (aKind < 1.5) {
+          p.y = mod(p.y - uTime * (0.28 + fract(aPhase) * 0.22) + 3.2, 6.4) - 3.2;
           p.x += sin(uTime * 0.7 + aPhase * 6.2831) * 0.14;
           p.z += cos(uTime * 0.6 + aPhase * 6.2831) * 0.14;
         }
 
         float cy = cos(uRotY), sy = sin(uRotY);
         float cx = cos(uRotX), sx = sin(uRotX);
-
         vec3 r = p;
         if (aKind < 1.5) {
           r = vec3(p.x * cy - p.z * sy, p.y, p.x * sy + p.z * cy);
@@ -271,6 +208,7 @@
       uTime: gl.getUniformLocation(prog, "uTime"),
       uRotY: gl.getUniformLocation(prog, "uRotY"),
       uRotX: gl.getUniformLocation(prog, "uRotX"),
+      uScale: gl.getUniformLocation(prog, "uScale"),
       uZoom: gl.getUniformLocation(prog, "uZoom"),
       uDpr: gl.getUniformLocation(prog, "uDpr")
     };
@@ -283,7 +221,7 @@
     const sizeArr = new Float32Array(TOTAL);
     const phaseArr = new Float32Array(TOTAL);
     const kindArr = new Float32Array(TOTAL);
-    const groupArr = new Uint8Array(TOTAL); // 0:tree 1:ribbon 2:orn 3:topper 4:ground 5:snow 6:bg
+    const groupArr = new Uint8Array(TOTAL);
     const subIdx = new Uint8Array(TOTAL);
 
     let idx = 0;
@@ -294,7 +232,6 @@
       idx++;
     }
 
-    // 1. 树体主粒子（多层圆锥螺旋）
     for (let i = 0; i < TREE_N; i++) {
       const h = Math.pow(Math.random(), 0.85);
       const y = -1.75 + h * 3.35;
@@ -304,19 +241,15 @@
       const ang = h * 26.0 + Math.random() * Math.PI * 2;
       push(Math.cos(ang) * r, y, Math.sin(ang) * r, 2.2 + Math.random() * 2.8, 0, 0, i % 5);
     }
-
-    // 2. 双股螺旋丝带
     for (let i = 0; i < RIBBON_N; i++) {
       const t = i / RIBBON_N;
       const strand = (i % 2) * Math.PI;
       const y = -1.68 + t * 3.22;
       const r = (1.0 - t) * 1.54 + 0.06;
       const ang = t * Math.PI * 11.5 + strand;
-      const jitter = (Math.random() - 0.5) * 0.05;
-      push(Math.cos(ang) * r + jitter, y + jitter, Math.sin(ang) * r + jitter, 3.0 + Math.random() * 2.2, 0, 1, 0);
+      const j = (Math.random() - 0.5) * 0.05;
+      push(Math.cos(ang) * r + j, y + j, Math.sin(ang) * r + j, 3.0 + Math.random() * 2.2, 0, 1, 0);
     }
-
-    // 3. 装饰灯珠
     for (let i = 0; i < ORN_N; i++) {
       const h = 0.04 + Math.random() * 0.90;
       const y = -1.72 + h * 3.30;
@@ -324,34 +257,24 @@
       const ang = Math.random() * Math.PI * 2;
       push(Math.cos(ang) * r, y, Math.sin(ang) * r, 5.5 + Math.random() * 3.6, 0, 2, i % 4);
     }
-
-    // 4. 树顶五角星
     for (let i = 0; i < TOPPER_N; i++) {
-      const arm = i % 5;
-      const u = Math.random();
+      const arm = i % 5, u = Math.random();
       const baseA = (arm * 2 * Math.PI) / 5 + Math.PI / 2;
       const nextA = ((arm + 0.5) * 2 * Math.PI) / 5 + Math.PI / 2;
       const outerR = 0.28, innerR = 0.11;
       const isEdge = Math.random() < 0.65;
       const rad = isEdge ? (innerR + (outerR - innerR) * u) : (Math.random() * outerR * 0.6);
       const a = isEdge ? (baseA + (nextA - baseA) * (1 - u) * (Math.random() < 0.5 ? 1 : -1)) : (Math.random() * Math.PI * 2);
-      const z = (Math.random() - 0.5) * 0.06;
-      push(Math.cos(a) * rad, 1.78 + Math.sin(a) * rad, z, 3.2 + Math.random() * 2.8, 0, 3, 0);
+      push(Math.cos(a) * rad, 1.78 + Math.sin(a) * rad, (Math.random() - 0.5) * 0.06, 3.2 + Math.random() * 2.8, 0, 3, 0);
     }
-
-    // 5. 地面星光环
     for (let i = 0; i < GROUND_N; i++) {
       const r = 0.35 + Math.pow(Math.random(), 0.7) * 2.3;
       const a = Math.random() * Math.PI * 2;
       push(Math.cos(a) * r, -1.82 + (Math.random() - 0.5) * 0.03, Math.sin(a) * r, 1.8 + Math.random() * 2.2, 0, 4, 0);
     }
-
-    // 6. 飘雪
     for (let i = 0; i < SNOW_N; i++) {
       push((Math.random() - 0.5) * 8.5, (Math.random() - 0.5) * 6.4, (Math.random() - 0.5) * 8.5, 2.2 + Math.random() * 2.8, 1, 5, 0);
     }
-
-    // 7. 远景星空
     for (let i = 0; i < BG_N; i++) {
       const r = 6.0 + Math.random() * 6.0;
       const th = Math.random() * Math.PI * 2;
@@ -377,7 +300,6 @@
       const t = THEMES[key] || THEMES.pink;
       document.body.style.background = t.bg;
       document.documentElement.style.setProperty("--glow", t.glow);
-      document.documentElement.style.setProperty("--line", t.line);
       for (let i = 0; i < TOTAL; i++) {
         let c;
         const g = groupArr[i];
@@ -405,9 +327,8 @@
       ]);
     }
 
-    let dpr = 1;
     function resize() {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.floor(window.innerWidth * dpr);
       canvas.height = Math.floor(window.innerHeight * dpr);
       gl.viewport(0, 0, canvas.width, canvas.height);
@@ -417,8 +338,9 @@
     window.addEventListener("resize", resize);
     resize();
 
-    let rotY = 0, rotX = 0.12, targetRotY = 0, targetRotX = 0.12, zoom = 6.2, targetZoom = 6.2;
-    let dragging = false, lastX = 0, lastY = 0, autoSpin = true;
+    let rotY = 0, rotX = 0.12, targetRotY = 0, targetRotX = 0.12;
+    let scale = 1.0, targetScale = 1.0, zoom = 6.2, targetZoom = 6.2;
+    let dragging = false, lastX = 0, lastY = 0;
 
     canvas.addEventListener("pointerdown", e => { dragging = true; lastX = e.clientX; lastY = e.clientY; canvas.setPointerCapture(e.pointerId); });
     canvas.addEventListener("pointermove", e => {
@@ -432,7 +354,6 @@
       targetZoom = Math.max(3.6, Math.min(10.0, targetZoom + e.deltaY * 0.004));
     }, { passive: true });
 
-    // UI 事件
     document.querySelectorAll(".swatch").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".swatch").forEach(s => s.classList.remove("active"));
@@ -441,30 +362,9 @@
       });
     });
 
-    const btnSpin = document.getElementById("btnSpin");
-    btnSpin.addEventListener("click", () => {
-      autoSpin = !autoSpin;
-      btnSpin.classList.toggle("active", autoSpin);
-    });
-
-    const dock = document.getElementById("dock");
-    const btnRestore = document.getElementById("btnRestore");
-    document.getElementById("btnHide").addEventListener("click", () => {
-      dock.classList.add("hidden"); btnRestore.classList.add("show");
-    });
-    btnRestore.addEventListener("click", () => {
-      dock.classList.remove("hidden"); btnRestore.classList.remove("show");
-    });
-
-    const modal = document.getElementById("modalBackdrop");
-    const inputTitle = document.getElementById("inputTitle");
-    const inputSub = document.getElementById("inputSub");
-    document.getElementById("btnEdit").addEventListener("click", () => modal.classList.add("open"));
-    document.getElementById("btnCancel").addEventListener("click", () => modal.classList.remove("open"));
-    document.getElementById("btnSave").addEventListener("click", () => {
-      document.getElementById("blessTitle").textContent = inputTitle.value.trim() || "Merry Christmas";
-      document.getElementById("blessSub").textContent = inputSub.value.trim() || "愿这个冬天 爱与星光同在";
-      modal.classList.remove("open");
+    const sizeSlider = document.getElementById("sizeSlider");
+    sizeSlider.addEventListener("input", () => {
+      targetScale = parseFloat(sizeSlider.value);
     });
 
     gl.enable(gl.BLEND);
@@ -474,15 +374,17 @@
     const start = performance.now();
     function frame(now) {
       const t = (now - start) * 0.001;
-      if (autoSpin && !dragging) targetRotY += 0.0045;
+      if (!dragging) targetRotY += 0.0045;
       rotY += (targetRotY - rotY) * 0.08;
       rotX += (targetRotX - rotX) * 0.08;
+      scale += (targetScale - scale) * 0.1;
       zoom += (targetZoom - zoom) * 0.08;
 
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.uniform1f(loc.uTime, t);
       gl.uniform1f(loc.uRotY, rotY);
       gl.uniform1f(loc.uRotX, rotX);
+      gl.uniform1f(loc.uScale, scale);
       gl.uniform1f(loc.uZoom, zoom);
       gl.drawArrays(gl.POINTS, 0, TOTAL);
       requestAnimationFrame(frame);
