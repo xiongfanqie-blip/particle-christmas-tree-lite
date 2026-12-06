@@ -33,7 +33,7 @@
     .dock {
       position: fixed; z-index: 20; bottom: max(22px, env(safe-area-inset-bottom, 22px));
       left: 50%; transform: translateX(-50%);
-      display: flex; align-items: center; gap: 12px; padding: 9px 16px;
+      display: flex; align-items: center; gap: 11px; padding: 9px 15px;
       border-radius: 999px; background: rgba(10,13,24,.68);
       border: 1px solid rgba(255,255,255,.15);
       backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
@@ -55,12 +55,47 @@
     .swatch[data-theme="ice"]     { background: linear-gradient(135deg, #b8ecff, #3888e8); }
 
     .size-ctrl {
-      display: flex; align-items: center; gap: 8px;
-      color: rgba(245,248,255,.82); font-size: 12px; white-space: nowrap;
+      display: flex; align-items: center; gap: 7px;
+      color: rgba(245,248,255,.84); font-size: 12px; white-space: nowrap;
+      padding-right: 10px; border-right: 1px solid rgba(255,255,255,.14);
     }
-    .size-ctrl input[type="range"] {
-      width: 88px; accent-color: #ffffff; cursor: pointer;
+    .size-ctrl input[type="range"] { width: 82px; accent-color: #ffffff; cursor: pointer; }
+
+    .btn {
+      appearance: none; border: 1px solid rgba(255,255,255,.16);
+      background: rgba(255,255,255,.08); color: rgba(248,250,255,.94);
+      font-size: 12px; line-height: 1; padding: 7px 12px; border-radius: 999px;
+      cursor: pointer; white-space: nowrap; font-family: inherit;
+      transition: background .18s, border-color .18s, transform .12s;
     }
+    .btn:hover { background: rgba(255,255,255,.18); border-color: rgba(255,255,255,.35); }
+    .btn:active { transform: scale(.96); }
+    .btn.active { background: rgba(255,255,255,.24); border-color: rgba(255,255,255,.6); color: #fff; }
+
+    /* 右下角镜像手势摄像头小窗 */
+    .cam-wrap {
+      position: fixed; z-index: 25; right: 18px; bottom: 20px;
+      width: 148px; border-radius: 14px; overflow: hidden;
+      background: rgba(10,13,24,.78); border: 1px solid rgba(255,255,255,.18);
+      box-shadow: 0 10px 30px rgba(0,0,0,.5);
+      display: none; flex-direction: column;
+    }
+    .cam-wrap.show { display: flex; }
+    .cam-wrap video {
+      width: 100%; height: 104px; object-fit: cover; transform: scaleX(-1); display: block;
+    }
+    .cam-hint {
+      font-size: 11px; color: rgba(240,245,255,.86); text-align: center;
+      padding: 5px 6px; letter-spacing: .04em;
+    }
+
+    .toast {
+      position: fixed; z-index: 30; top: 12vh; left: 50%; transform: translateX(-50%);
+      padding: 8px 16px; border-radius: 999px; font-size: 12px;
+      background: rgba(14,18,32,.86); border: 1px solid rgba(255,255,255,.18);
+      color: #f4f7ff; opacity: 0; pointer-events: none; transition: opacity .3s ease;
+    }
+    .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
@@ -68,6 +103,13 @@
 
   <div class="header">
     <div class="title">Merry Christmas</div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="cam-wrap" id="camWrap">
+    <video id="camVideo" autoplay playsinline muted></video>
+    <div class="cam-hint" id="camHint">左右挥手旋转 · 张合调大小</div>
   </div>
 
   <div class="dock">
@@ -81,12 +123,10 @@
       大小
       <input id="sizeSlider" type="range" min="0.7" max="1.45" step="0.02" value="1.0" />
     </label>
+    <button class="btn" id="btnGesture">✋ 开启手势</button>
   </div>
 
-  <script>
-  (() => {
-    "use strict";
-
+  <script type="module">
     const THEMES = {
       pink: {
         bg: "radial-gradient(ellipse at 50% 42%, #180b26 0%, #090514 55%, #03030a 100%)",
@@ -120,7 +160,7 @@
 
     const canvas = document.getElementById("gl");
     const gl = canvas.getContext("webgl", { alpha: true, antialias: true, powerPreference: "high-performance" });
-    if (!gl) return;
+    if (!gl) throw new Error("WebGL unsupported");
 
     const VS = `
       attribute vec3 aPos;
@@ -367,6 +407,114 @@
       targetScale = parseFloat(sizeSlider.value);
     });
 
+    // ===== 可选基础手势交互（左右挥手旋转 + 张掌/捏合调大小） =====
+    const btnGesture = document.getElementById("btnGesture");
+    const camWrap = document.getElementById("camWrap");
+    const camVideo = document.getElementById("camVideo");
+    const toast = document.getElementById("toast");
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+    }
+
+    let gestureActive = false;
+    let handDetected = false;
+    let handLandmarker = null;
+    let camStream = null;
+    let lastVideoTime = -1;
+
+    async function enableGesture() {
+      btnGesture.textContent = "⏳ 加载中…";
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          throw new Error("当前环境不支持摄像头");
+        }
+        camStream = await navigator.mediaDevices.getUserMedia({
+          video: { width: 320, height: 240, facingMode: "user" }
+        });
+        camVideo.srcObject = camStream;
+        await camVideo.play();
+
+        if (!handLandmarker) {
+          const vision = await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.3/vision_bundle.mjs");
+          const fileset = await vision.FilesetResolver.forVisionTasks(
+            "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.3/wasm"
+          );
+          handLandmarker = await vision.HandLandmarker.createFromOptions(fileset, {
+            baseOptions: {
+              modelAssetPath: "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+              delegate: "GPU"
+            },
+            runningMode: "VIDEO",
+            numHands: 1
+          });
+        }
+
+        gestureActive = true;
+        camWrap.classList.add("show");
+        btnGesture.classList.add("active");
+        btnGesture.textContent = "✋ 关闭手势";
+        showToast("手势已开启：左右挥手旋转，张合调大小");
+        requestAnimationFrame(predictHand);
+      } catch (err) {
+        disableGesture();
+        showToast("未能开启手势（需摄像头权限与网络），已保持鼠标交互");
+      }
+    }
+
+    function disableGesture() {
+      gestureActive = false;
+      handDetected = false;
+      camWrap.classList.remove("show");
+      btnGesture.classList.remove("active");
+      btnGesture.textContent = "✋ 开启手势";
+      if (camStream) {
+        camStream.getTracks().forEach(t => t.stop());
+        camStream = null;
+        camVideo.srcObject = null;
+      }
+    }
+
+    function predictHand() {
+      if (!gestureActive) return;
+      requestAnimationFrame(predictHand);
+      if (!handLandmarker || camVideo.readyState < 2 || camVideo.currentTime === lastVideoTime) return;
+      lastVideoTime = camVideo.currentTime;
+      try {
+        const res = handLandmarker.detectForVideo(camVideo, performance.now());
+        if (res.landmarks && res.landmarks.length > 0) {
+          handDetected = true;
+          const lm = res.landmarks[0];
+          const wrist = lm[0], midMcp = lm[9], thumb = lm[4], index = lm[8];
+          const handSize = Math.hypot(midMcp.x - wrist.x, midMcp.y - wrist.y);
+          if (handSize > 0.06) {
+            // 镜像 X 控制 360° 旋转，Y 微调俯仰
+            const nx = -(midMcp.x - 0.5) * 2;
+            const ny = (midMcp.y - 0.5) * 2;
+            targetRotY = nx * Math.PI * 1.4;
+            targetRotX = Math.max(-0.45, Math.min(0.55, ny * 0.5 + 0.12));
+
+            // 拇指与食指间距（按手掌尺寸归一化）控制圣诞树大小
+            const pinchRatio = Math.hypot(thumb.x - index.x, thumb.y - index.y) / handSize;
+            const norm = Math.max(0, Math.min(1, (pinchRatio - 0.22) / 0.85));
+            targetScale = 0.72 + norm * 0.72;
+            sizeSlider.value = targetScale.toFixed(2);
+          }
+        } else {
+          handDetected = false;
+        }
+      } catch (_) {}
+    }
+
+    btnGesture.addEventListener("click", () => {
+      if (gestureActive) disableGesture();
+      else enableGesture();
+    });
+
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
     gl.clearColor(0, 0, 0, 0);
@@ -374,7 +522,7 @@
     const start = performance.now();
     function frame(now) {
       const t = (now - start) * 0.001;
-      if (!dragging) targetRotY += 0.0045;
+      if (!dragging && !handDetected) targetRotY += 0.0045;
       rotY += (targetRotY - rotY) * 0.08;
       rotX += (targetRotX - rotX) * 0.08;
       scale += (targetScale - scale) * 0.1;
@@ -390,7 +538,6 @@
       requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
-  })();
   </script>
 </body>
 </html>
