@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>千图拼一帧 · 把 2026 拼成你 (v3 真·千图纪念版)</title>
+<title>极光 3D 粒子圣诞树 · Lite</title>
 <style>
   @font-face {
     font-family: 'Cinzel';
@@ -900,50 +900,17 @@
     opacity: 0; pointer-events: none; transition: opacity 0.45s ease;
   }
   .wl-actions.show { opacity: 1; pointer-events: auto; }
-  /* === Lite Christmas Tree Mode: Hide full-system settings & paid panels === */
-  .top-bar, .bottom-dock, #settings-drawer, #winter-letter-modal, #portrait-hud,
+  /* === Lite Christmas Tree Mode: Preserve original UI & right settings drawer, hide paid/complex modules === */
+  .bottom-dock, #winter-letter-modal, #portrait-hud,
   #lightbox, #loupe-el, #rec-badge, #month-hud, #exit-clean-btn, #hover-tip,
-  #games-modal, #cinema-overlay, #poster-modal { display: none !important; }
-  #gesture-pip { bottom: 86px !important; }
-  #lite-dock {
-    position: fixed; z-index: 60; bottom: max(22px, env(safe-area-inset-bottom, 22px));
-    left: 50%; transform: translateX(-50%);
-    display: flex; align-items: center; gap: 11px; padding: 9px 16px;
-    border-radius: 999px; background: rgba(10, 14, 26, 0.72);
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-    box-shadow: 0 10px 34px rgba(0, 0, 0, 0.52);
-  }
-  .lite-swatches {
-    display: flex; align-items: center; gap: 8px;
-    padding-right: 10px; border-right: 1px solid rgba(255, 255, 255, 0.14);
-  }
-  .lite-swatch {
-    width: 20px; height: 20px; border-radius: 50%; padding: 0; cursor: pointer;
-    border: 2px solid rgba(255, 255, 255, 0.28); transition: transform .18s, border-color .18s, box-shadow .18s;
-  }
-  .lite-swatch:hover { transform: scale(1.14); }
-  .lite-swatch.active { border-color: #fff; transform: scale(1.18); box-shadow: 0 0 10px rgba(255,255,255,0.6); }
-  .lite-swatch[data-theme="prismatic"] { background: linear-gradient(135deg, #3df5c0, #ff66cc, #ffd86b); }
-  .lite-swatch[data-theme="pink"]      { background: linear-gradient(135deg, #ff99cc, #d9388a); }
-  .lite-swatch[data-theme="gold"]      { background: linear-gradient(135deg, #fff0b8, #d99422); }
-  .lite-swatch[data-theme="emerald"]   { background: linear-gradient(135deg, #6ef2a8, #1a7a4c); }
-  .lite-swatch[data-theme="ice"]       { background: linear-gradient(135deg, #b8ecff, #3888e8); }
-  .lite-size {
-    display: flex; align-items: center; gap: 7px;
-    color: rgba(245, 248, 255, 0.88); font-size: 12px; white-space: nowrap;
-    padding-right: 10px; border-right: 1px solid rgba(255, 255, 255, 0.14);
-  }
-  .lite-size input[type="range"] { width: 84px; accent-color: #ffffff; cursor: pointer; }
-  .lite-btn {
-    appearance: none; border: 1px solid rgba(255,255,255,0.18);
-    background: rgba(255,255,255,0.08); color: #f6f8ff;
-    font-size: 12px; line-height: 1; padding: 7px 12px; border-radius: 999px;
-    cursor: pointer; white-space: nowrap; font-family: inherit;
-    transition: background .18s, border-color .18s, transform .12s;
-  }
-  .lite-btn:hover { background: rgba(255,255,255,0.18); border-color: rgba(255,255,255,0.36); }
-  .lite-btn.active { background: rgba(255,255,255,0.24); border-color: rgba(255,255,255,0.62); color: #fff; }
+  #games-modal, #cinema-overlay, #poster-modal,
+  #btn-hero-thumb, #btn-refresh-local, #btn-pick-folder, #btn-cycle-hero,
+  #btn-games, #btn-letter, #btn-cinema, #btn-record-video, #btn-clean, #btn-audio,
+  #btn-pure-particle, #btn-clear-photos { display: none !important; }
+  #settings-drawer > .field:not(.lite-keep),
+  #settings-drawer > .drawer-divider,
+  #settings-drawer > div:not(.drawer-head):not(.field) { display: none !important; }
+  #gesture-pip { bottom: 24px !important; }
 </style>
 </head>
 <body>
@@ -1060,10 +1027,10 @@
         <span class="hero-thumb-tag" id="hero-thumb-tag">主图</span>
       </button>
       <div class="brand-info">
-        <div class="brand-title">千图拼一帧 · 把 2026 拼成你</div>
+        <div class="brand-title">极光 3D 粒子圣诞树 · Lite</div>
         <div class="status-line">
-          <span class="status-dot demo" id="status-dot"></span>
-          <span id="status-text">正在检测本地文件夹...</span>
+          <span class="status-dot" id="status-dot"></span>
+          <span id="status-text">4.5 万颗碎钻星沙 · 离线基础手势版</span>
         </div>
       </div>
     </div>
@@ -1110,7 +1077,7 @@
 <!-- Settings Drawer -->
 <div id="settings-drawer">
   <div class="drawer-head">
-    <span>画面、配乐与导出设置</span>
+    <span>圣诞树外观与树顶设置</span>
     <button class="btn icon-only" id="btn-close-settings" style="padding:4px 8px;font-size:11px;">✕</button>
   </div>
 
@@ -1124,7 +1091,7 @@
     </div>
   </div>
 
-  <div class="field">
+  <div class="field lite-keep">
     <label><span>氛围主题配色（星沙 · 丝带 · 光晕 · 极光联动）</span></label>
     <div class="seg-row" id="theme-group" style="grid-template-columns: repeat(5, 1fr);">
       <button class="seg-btn active" data-theme="prismatic">✨ 炫彩</button>
@@ -1152,7 +1119,7 @@
     </div>
   </div>
 
-  <div class="field">
+  <div class="field lite-keep">
     <label><span>极光环境与树顶特效（可随时切换）</span></label>
     <div style="display:flex;gap:6px;">
       <button class="btn active-toggle" id="btn-toggle-aurora" style="flex:1;justify-content:center;padding:6px 6px;font-size:11px;">🌌 极光</button>
@@ -1174,7 +1141,12 @@
     <input type="range" id="opt-particle-count" min="10000" max="90000" step="5000" value="45000" />
   </div>
 
-  <div class="field">
+  <div class="field lite-keep">
+    <label><span>圣诞树缩放大小</span><span class="val" id="lbl-tree-scale">100%</span></label>
+    <input type="range" id="opt-tree-scale" min="65" max="150" step="2" value="100" />
+  </div>
+
+  <div class="field lite-keep">
     <label><span>粒子大小 / 颗粒感（实时）</span><span class="val" id="lbl-particle-size">100%</span></label>
     <input type="range" id="opt-particle-size" min="60" max="220" step="5" value="100" />
   </div>
@@ -7320,8 +7292,12 @@ function initApp() {
         const sizeFactor = 0.65 + norm * 0.85;
         const baseD = getFormationFitDistance();
         camState.targetDist = Math.max(12, Math.min(95, baseD / sizeFactor));
-        const slider = $('lite-size-slider');
-        if (slider) slider.value = sizeFactor.toFixed(2);
+        const slider = $('opt-tree-scale');
+        if (slider) {
+          slider.value = Math.round(sizeFactor * 100);
+          const lbl = $('lbl-tree-scale');
+          if (lbl) lbl.textContent = slider.value + '%';
+        }
         $('gesture-label').textContent = '✋ 挥手旋转 · 张合调大小';
       }
     }
@@ -8503,7 +8479,7 @@ function initApp() {
   }
 
   // ------------------------------------------------------------------
-  // 9. Lite Bootstrap (Pure 45K Ultra-HD Particle Christmas Tree + Minimal Dock)
+  // 9. Lite Bootstrap (Pure 45K Ultra-HD Particle Christmas Tree + Original Right Drawer)
   // ------------------------------------------------------------------
   (function bootstrapLiteTree() {
     state.pureParticleTree = true;
@@ -8514,39 +8490,20 @@ function initApp() {
     state.progress = 0;
     state.targetProgress = 0;
     applyAtmosphereTheme('pink');
+    document.querySelectorAll('#theme-group .seg-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.theme === 'pink');
+    });
 
     camState.dist = getFormationFitDistance();
     camState.targetDist = camState.dist;
 
-    // Wire minimal lite dock
-    document.querySelectorAll('.lite-swatch').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.lite-swatch').forEach(s => s.classList.toggle('active', s === btn));
-        applyAtmosphereTheme(btn.dataset.theme);
-      });
-    });
-
-    const sizeSlider = $('lite-size-slider');
-    if (sizeSlider) {
-      sizeSlider.addEventListener('input', () => {
-        const factor = parseFloat(sizeSlider.value);
-        camState.targetDist = Math.max(12, Math.min(95, getFormationFitDistance() / factor));
-      });
-    }
-
-    const liteIntroBtn = $('lite-btn-intro');
-    if (liteIntroBtn) {
-      liteIntroBtn.addEventListener('click', () => {
-        TreeIntroEngine.start();
-      });
-    }
-
-    const liteGestureBtn = $('lite-btn-gesture');
-    if (liteGestureBtn) {
-      liteGestureBtn.addEventListener('click', async () => {
-        await GestureController.toggle();
-        liteGestureBtn.classList.toggle('active', state.gestureOn);
-        liteGestureBtn.textContent = state.gestureOn ? '✋ 关闭手势' : '✋ 开启手势';
+    const scaleSlider = $('opt-tree-scale');
+    const scaleLbl = $('lbl-tree-scale');
+    if (scaleSlider) {
+      scaleSlider.addEventListener('input', () => {
+        const pct = parseInt(scaleSlider.value, 10) || 100;
+        if (scaleLbl) scaleLbl.textContent = pct + '%';
+        camState.targetDist = Math.max(12, Math.min(95, getFormationFitDistance() / (pct / 100)));
       });
     }
 
@@ -8558,20 +8515,5 @@ function initApp() {
   })();
 }
 </script>
-<div id="lite-dock">
-  <div class="lite-swatches" title="切换配色">
-    <button class="lite-swatch" data-theme="prismatic" aria-label="炫彩"></button>
-    <button class="lite-swatch active" data-theme="pink" aria-label="樱粉"></button>
-    <button class="lite-swatch" data-theme="gold" aria-label="鎏金"></button>
-    <button class="lite-swatch" data-theme="emerald" aria-label="星夜"></button>
-    <button class="lite-swatch" data-theme="ice" aria-label="冰雪"></button>
-  </div>
-  <label class="lite-size">
-    大小
-    <input id="lite-size-slider" type="range" min="0.65" max="1.50" step="0.02" value="1.0" />
-  </label>
-  <button class="lite-btn" id="lite-btn-intro">✨ 重播绘树</button>
-  <button class="lite-btn" id="lite-btn-gesture">✋ 开启手势</button>
-</div>
 </body>
 </html>
